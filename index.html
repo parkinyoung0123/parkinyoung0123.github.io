@@ -1830,6 +1830,7 @@
       title: title, content: content, titleAuto: !title, datePrefix: $("memoDatePrefix").checked
     };
     if (memoState.editing && memoState.editing.id) body.id = memoState.editing.id;
+    var isNew = !(memoState.editing && memoState.editing.id);
     var send = function(){
       setBusy("memoSubmit", true, "저장 중…");
       api(body).then(function(res){
@@ -1842,7 +1843,7 @@
         memoState.list = res.memos || memoState.list;
         closeMemoModal();
         renderMemos();
-        toast(res.memo && res.memo.docUrl ? "저장했습니다. 구글 문서도 만들었어요." : "저장했습니다.");
+        toast(isNew && res.memo && res.memo.docUrl ? "저장했습니다. 구글 문서도 만들었어요." : "저장했습니다.");
         if (res.warnings && res.warnings.length) setTimeout(function(){ toast(res.warnings[0]); }, 2400);
       }).catch(function(){
         setBusy("memoSubmit", false, "저장");
