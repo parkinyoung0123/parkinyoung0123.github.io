@@ -2213,7 +2213,7 @@
       return;
     }
     var hubAddBtn = (t && t.closest) ? t.closest("button.hub-add") : null;
-    if (hubAddBtn){
+    if (hubAddBtn && hubAddBtn.id === "hubAddBtn"){
       e.preventDefault();
       if (state.webapps) openAppModal();
       else toast("웹앱 목록을 불러오는 중입니다. 잠시 후 다시 시도해 주세요.");
