@@ -406,6 +406,62 @@
   }
   .hub-empty b{color:var(--brand)}
 
+  /* 이력관리 */
+  .hist-block{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:18px;
+  }
+  .hist-head{display:flex; align-items:flex-start; gap:10px; margin-bottom:13px}
+  .hist-head .ico{font-size:18px; line-height:1.2}
+  .hist-head h3{margin:0 0 4px; font-size:16.5px; letter-spacing:-.02em}
+  .hist-head p{margin:0; font-size:12.5px; color:var(--ink-3); line-height:1.55; word-break:keep-all}
+  .hist-ver{
+    margin-left:auto; flex:none; font-size:11.5px; font-weight:700; color:var(--brand);
+    background:var(--brand-soft); border-radius:999px; padding:3px 10px; white-space:nowrap;
+  }
+  .hist-main{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:#f8fafc; border:1px solid #eef2f7; border-radius:12px; padding:14px;
+  }
+  .hist-main-ico{
+    flex:none; width:46px; height:46px; border-radius:12px; background:#fff;
+    border:1px solid #eef2f7; display:grid; place-items:center; font-size:22px;
+  }
+  .hist-main-txt{flex:1 1 220px; min-width:0}
+  .hist-main-txt b{display:block; font-size:14.5px; letter-spacing:-.01em; margin-bottom:4px}
+  .hist-main-txt p{margin:0; font-size:12px; color:var(--ink-3); line-height:1.5; word-break:keep-all}
+  .hist-main-btns{display:flex; gap:6px; flex:none; align-items:stretch}
+  .hist-open{
+    display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;
+    background:var(--brand); color:#fff; font-size:13px; font-weight:700;
+    border-radius:10px; padding:10px 16px;
+  }
+  .hist-open:hover{filter:brightness(1.07)}
+  .hist-sub-title{display:flex; align-items:center; gap:8px; margin:18px 2px 10px; font-size:13px; font-weight:700}
+  .hist-sub-title em{font-style:normal; font-size:11.5px; font-weight:600; color:var(--ink-3)}
+  .hist-quick{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:9px}
+  @media (max-width:900px){ .hist-quick{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  .hist-quick a{
+    display:flex; flex-direction:column; gap:5px; background:#fff;
+    border:1px solid var(--line); border-radius:12px; padding:11px 12px;
+    transition:border-color .12s, transform .12s;
+  }
+  .hist-quick a:hover{border-color:#c7d5ee; transform:translateY(-1px)}
+  .hist-quick .q-no{
+    align-self:flex-start; font-size:10.5px; font-weight:700; color:var(--brand);
+    background:var(--brand-soft); border-radius:999px; padding:2px 8px;
+  }
+  .hist-quick a.all .q-no{color:#fff; background:var(--brand)}
+  .hist-quick b{font-size:13px; letter-spacing:-.01em}
+  .hist-quick em{font-style:normal; font-size:11px; color:var(--ink-3); line-height:1.4; word-break:keep-all}
+  @media (max-width:520px){
+    .hist-block{padding:14px}
+    .hist-main{padding:12px}
+    .hist-main-btns{flex:1 1 100%}
+    .hist-open{flex:1 1 auto}
+    .hist-quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+
   /* 웹앱 등록 모달 */
   .modal{
     position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center;
@@ -707,6 +763,10 @@
           <span class="nav-txt"><span class="nav-emoji" aria-hidden="true">📒</span>주소록</span>
           <span class="nav-txt-short"><span class="nav-emoji" aria-hidden="true">📒</span>주소록</span>
         </button>
+        <button class="tab has-short" id="navHist" data-tab="hist">
+          <span class="nav-txt"><span class="nav-emoji" aria-hidden="true">🗂️</span>이력관리</span>
+          <span class="nav-txt-short"><span class="nav-emoji" aria-hidden="true">🗂️</span>이력관리</span>
+        </button>
       </nav>
 
       <div class="portal-content">
@@ -856,6 +916,72 @@
             </div>
           </div>
           <div id="addrList" class="addr-list"></div>
+        </section>
+
+        <section id="view-hist" style="display:none">
+          <div class="tool-head">
+            <span class="ico" aria-hidden="true">🗂️</span>
+            <h2>이력관리</h2>
+          </div>
+
+          <div class="hist-block">
+            <div class="hist-head">
+              <span class="ico" aria-hidden="true">🥬</span>
+              <div>
+                <h3>김치류 이력관리</h3>
+                <p>원료 입고 · 비축배추 4단계 · 절임 · 포장 · 출하까지 한 줄로 이어지는 추적성 관리</p>
+              </div>
+              <span class="hist-ver">v2.3.0</span>
+            </div>
+
+            <div class="hist-main">
+              <div class="hist-main-ico" aria-hidden="true">🥬</div>
+              <div class="hist-main-txt">
+                <b>김치 원료 추적성관리 MES</b>
+                <p>입고 · 생산계획 · 물류반출 · 절임탱크 · 계량배합 · 속넣기 · 포장 · 제품창고 8공정에 비축배추 4단계까지</p>
+              </div>
+              <div class="hist-main-btns">
+                <a class="hist-open" href="https://script.google.com/macros/s/AKfycbxIuF9PePzUqGWXOVfMbVWriZgYab6lObMDtkD2zVNyrmsyOGOtOB-12XstvgwoTx2VCA/exec" target="_blank" rel="noopener">앱 열기</a>
+                <button class="copy-btn" type="button" data-copy="https://script.google.com/macros/s/AKfycbxIuF9PePzUqGWXOVfMbVWriZgYab6lObMDtkD2zVNyrmsyOGOtOB-12XstvgwoTx2VCA/exec" aria-label="김치 원료 추적성관리 MES 링크 복사"><span class="copy-txt">링크 복사</span></button>
+              </div>
+            </div>
+
+            <div class="hist-sub-title"><span aria-hidden="true">🥬</span>비축배추 추적성관리 <em>바로 가기</em></div>
+            <div class="hist-quick">
+              <a class="all" href="https://script.google.com/macros/s/AKfycbxIuF9PePzUqGWXOVfMbVWriZgYab6lObMDtkD2zVNyrmsyOGOtOB-12XstvgwoTx2VCA/exec?step=cabbage" target="_blank" rel="noopener">
+                <span class="q-no">전체</span><b>전체 흐름</b><em>단계별 재고 · 이동 현황</em>
+              </a>
+              <a href="https://script.google.com/macros/s/AKfycbxIuF9PePzUqGWXOVfMbVWriZgYab6lObMDtkD2zVNyrmsyOGOtOB-12XstvgwoTx2VCA/exec?step=cabbage_in" target="_blank" rel="noopener">
+                <span class="q-no">1단계</span><b>입고·띠지</b><em>수확 · 외부창고 입고 · QR</em>
+              </a>
+              <a href="https://script.google.com/macros/s/AKfycbxIuF9PePzUqGWXOVfMbVWriZgYab6lObMDtkD2zVNyrmsyOGOtOB-12XstvgwoTx2VCA/exec?step=cabbage_keep" target="_blank" rel="noopener">
+                <span class="q-no">2단계</span><b>보관·점검</b><em>창고 온도 · 품온 · 서류</em>
+              </a>
+              <a href="https://script.google.com/macros/s/AKfycbxIuF9PePzUqGWXOVfMbVWriZgYab6lObMDtkD2zVNyrmsyOGOtOB-12XstvgwoTx2VCA/exec?step=cabbage_move" target="_blank" rel="noopener">
+                <span class="q-no">3단계</span><b>공장 이동</b><em>공장창고 입고 · 정선 QR</em>
+              </a>
+              <a href="https://script.google.com/macros/s/AKfycbxIuF9PePzUqGWXOVfMbVWriZgYab6lObMDtkD2zVNyrmsyOGOtOB-12XstvgwoTx2VCA/exec?step=cabbage_use" target="_blank" rel="noopener">
+                <span class="q-no">4단계</span><b>절임 투입</b><em>탱크 투입 · 수율 역산</em>
+              </a>
+            </div>
+            <div class="hint" style="margin-top:12px">
+              단계별 전용 화면이라 담당 공정만 입력할 수 있고, 앞 공정 재고는 읽기만 됩니다. 입력 없이 보기만 하려면 주소 뒤에 <b>&amp;mode=view</b>를 붙입니다.
+            </div>
+          </div>
+
+          <div class="hist-sub-title" style="margin-top:24px"><span aria-hidden="true">➕</span>확장 예정 <em>같은 구조로 이어서 추가</em></div>
+          <div class="hub">
+            <div class="hub-card soon">
+              <div class="hub-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 5v5M16 5v5"/></svg></div>
+              <b>두부 이력관리<span class="badge-soon">준비 중</span></b>
+              <p>대두 입고 → 불림 → 응고 → 포장</p>
+            </div>
+            <div class="hub-card soon">
+              <div class="hub-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7 7 0 0 1 14 0v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M9 9c0-1.7 1.3-3 3-3s3 1.3 3 3"/></svg></div>
+              <b>단무지 이력관리<span class="badge-soon">준비 중</span></b>
+              <p>절임무 입고 → 탈염 → 조미 → 포장</p>
+            </div>
+          </div>
         </section>
 
         <section id="view-hub" style="display:none">
@@ -2203,10 +2329,12 @@
     var onPersonal = view === "personal";
     var onMemo = view === "memo";
     var onAddr = view === "addr";
-    $("view-schedule").style.display = (onHub || onMemo || onAddr) ? "none" : "block";
+    var onHist = view === "hist";
+    $("view-schedule").style.display = (onHub || onMemo || onAddr || onHist) ? "none" : "block";
     $("view-hub").style.display = onHub ? "block" : "none";
     $("view-memo").style.display = onMemo ? "block" : "none";
     $("view-addr").style.display = onAddr ? "block" : "none";
+    $("view-hist").style.display = onHist ? "block" : "none";
     $("navWork").classList.toggle("active", view === "work");
     $("navWork").setAttribute("aria-current", view === "work" ? "page" : "false");
     $("navPersonal").classList.toggle("active", onPersonal);
@@ -2217,6 +2345,8 @@
     $("navMemo").setAttribute("aria-current", onMemo ? "page" : "false");
     $("navAddr").classList.toggle("active", onAddr);
     $("navAddr").setAttribute("aria-current", onAddr ? "page" : "false");
+    $("navHist").classList.toggle("active", onHist);
+    $("navHist").setAttribute("aria-current", onHist ? "page" : "false");
     $("busPanel").style.display = onPersonal ? "block" : "none";
     var open = onHub && state.navOpen;
     $("subNav").classList.toggle("show", open);
@@ -2228,6 +2358,7 @@
     if (view === "hub") renderHub();
     else if (view === "memo"){ renderMemos(); fetchMemos(); }
     else if (view === "addr"){ renderAddrs(); fetchAddrs(); }
+    else if (view === "hist"){ /* 이력관리 화면은 고정 링크 목록 */ }
     else if (state.data) render();
     syncNav();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2239,6 +2370,7 @@
   $("refreshBtn").addEventListener("click", function(){
     if (state.view === "memo"){ fetchMemos(true); toast("새로고침"); return; }
     if (state.view === "addr"){ fetchAddrs(true); toast("새로고침"); return; }
+    if (state.view === "hist"){ toast("새로고침"); return; }
     load(); toast("새로고침");
   });
   $("logoutBtn").addEventListener("click", function(){
@@ -2342,6 +2474,7 @@
   /* ── 메모장 · 주소록 이벤트 ── */
   $("navMemo").addEventListener("click", function(){ setView("memo"); });
   $("navAddr").addEventListener("click", function(){ setView("addr"); });
+  $("navHist").addEventListener("click", function(){ setView("hist"); });
 
   $("memoAddBtn").addEventListener("click", function(){ openMemoModal(null); });
   $("memoClose").addEventListener("click", closeMemoModal);
