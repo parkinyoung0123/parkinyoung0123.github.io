@@ -632,42 +632,100 @@
   .org-link-btns{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:8px}
   .org-link-note{font-size:11.5px; color:var(--ink-3); line-height:1.5}
   .org-link-card .fhint{margin-top:8px; font-size:11.5px; color:var(--ink-3); line-height:1.65}
+  /* 자사 주소록 표 — 6열: 선택 | 근무지·직위/부서 | 이름 | 연락처 | 이메일 | 담당업무·비고 */
   .org-table-wrap{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow-x:auto}
-  .org-table{width:100%; border-collapse:collapse; font-size:12.5px; color:var(--ink-2)}
+  .org-table{width:100%; border-collapse:collapse; table-layout:fixed; font-size:12.5px; color:var(--ink-2)}
+  .org-table col.c-chk{width:42px}
+  .org-table col.c-loc{width:178px}
+  .org-table col.c-name{width:56px}
+  .org-table col.c-phone{width:104px}
+  .org-table col.c-email{width:27%}
   .org-table thead th{
     background:#f1f5fb; color:var(--ink-2); font-size:12px; font-weight:700;
-    text-align:left; padding:10px 9px; border-bottom:1px solid var(--line); white-space:nowrap;
+    text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); white-space:nowrap;
   }
-  .org-table td{padding:10px 9px; border-bottom:1px solid #eef2f8; vertical-align:top; line-height:1.55; word-break:keep-all}
+  .org-table td{padding:10px 8px; border-bottom:1px solid #eef2f8; vertical-align:top; line-height:1.5; word-break:keep-all}
   .org-table tbody tr:last-child td{border-bottom:0}
   .org-table tbody tr{cursor:pointer}
   .org-table tbody tr:hover{background:#f8fbff}
   .org-table tbody tr.sel{background:#f1f6ff}
-  .org-table td.org-chk,.org-table th.org-chk-h{width:42px; text-align:center; padding-left:6px; padding-right:6px}
-  .org-table td.org-name{font-weight:700; color:var(--ink)}
+  .org-table td.org-chk,.org-table th.org-chk-h{text-align:center; padding-left:5px; padding-right:5px}
+  .org-table td.org-name{font-weight:700; color:var(--ink); white-space:nowrap}
   .org-table td a{color:var(--ink); font-weight:600; text-decoration:none}
   .org-table td a:hover{color:var(--brand)}
-  .org-table .copy-mini{margin-left:4px}
   .org-blank{color:#b6c0cd}
+  /* 근무지(1줄째) · 직위/부서(2줄째) */
+  .org-loc-1{font-size:12.5px; font-weight:700; color:var(--ink); line-height:1.45; word-break:keep-all; overflow-wrap:break-word}
+  .org-loc-2{font-size:11.5px; color:var(--ink-3); line-height:1.45; margin-top:1px; word-break:keep-all; overflow-wrap:break-word}
+  /* 담당업무(위) · 비고(아래 배지) */
+  .org-duty-txt{line-height:1.5}
+  .org-note-badge{
+    display:inline-block; margin-top:3px; padding:1px 6px; border-radius:6px;
+    background:#eef4ff; border:1px solid #d6e3fb; color:var(--brand);
+    font-size:10.5px; font-weight:700; line-height:1.5; word-break:keep-all;
+  }
+  /* 연락처·이메일 — 값은 줄바꿈 없이, 복사 버튼은 자리가 좁으면 아래로 */
+  .org-contact{display:flex; align-items:center; gap:3px 4px; flex-wrap:wrap}
+  .org-contact a{min-width:0; max-width:100%; flex:0 0 auto; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .org-contact .copy-mini{margin-left:0; flex:none}
+  .org-contact-email a{white-space:normal; word-break:break-all; overflow-wrap:anywhere}
+  .org-table td.org-email a{font-weight:500}
+  @media (min-width:1101px){
+    .org-table col.c-phone{width:144px}
+  }
+  /* 태블릿·폴드 폭: 자사 표 글자를 살짝 줄여 6열을 한눈에 */
+  @media (min-width:601px) and (max-width:900px){
+    .org-table{font-size:12px}
+    .org-table col.c-chk{width:36px}
+    .org-table col.c-loc{width:156px}
+    .org-table col.c-name{width:50px}
+    .org-table col.c-phone{width:96px}
+    .org-table col.c-email{width:172px}
+    .org-table thead th{padding:10px 5px; font-size:11px}
+    .org-table td{padding:9px 5px}
+    .org-loc-1{font-size:12px}
+    .org-loc-2{font-size:11px}
+    .org-duty-txt{font-size:11.5px}
+    .org-note-badge{font-size:10px}
+    .org-table td.org-email a{font-size:11.5px; font-weight:400}
+  }
+  @media (min-width:901px) and (max-width:1100px){
+    .org-table col.c-email{width:28%}
+    .org-table td.org-email a{font-weight:400}
+  }
   @media (max-width:600px){
     .addr-head .addr-tabs{margin-left:0; order:5; flex:1 1 100%}
     .addr-head .addr-tabs button{flex:1}
     .addr-actions{width:100%; margin-left:0}
     .addr-actions .hub-add{flex:1; margin-left:0; justify-content:center}
     .org-link-row input#orgTab{flex:1 1 100%}
+  }
+  /* 자사 표 — 좁은 화면(폰·작은 태블릿)은 라벨 카드로 전환 */
+  @media (max-width:760px){
     .org-table-wrap{background:transparent; border:0; box-shadow:none; overflow:visible}
-    .org-table,.org-table tbody,.org-table tr,.org-table td{display:block; width:100%}
-    .org-table thead{display:none}
+    .org-table,.org-table tbody,.org-table td{display:block; width:100%}
+    .org-table thead,.org-table colgroup{display:none}
     .org-table tbody tr{
+      display:flex; flex-direction:column;
       background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
       box-shadow:var(--shadow); padding:10px 12px; margin-bottom:10px; cursor:pointer;
     }
     .org-table tbody tr.sel{border-color:var(--brand); box-shadow:0 0 0 2px var(--brand-soft)}
     .org-table td{border:0; padding:3px 0; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap}
     .org-table td::before{content:attr(data-label); flex:none; min-width:56px; font-size:11px; color:var(--ink-3); font-weight:600}
-    .org-table td.org-chk{display:flex; align-items:center; justify-content:flex-start; width:auto; padding:0 0 6px; border-bottom:1px dashed var(--line); margin-bottom:4px; text-align:left}
+    .org-table td.org-chk{order:0; display:flex; align-items:center; justify-content:flex-start; width:auto; padding:0 0 6px; border-bottom:1px dashed var(--line); margin-bottom:4px; text-align:left}
     .org-table td.org-chk::before{content:"선택"; min-width:auto}
-    .org-table td.org-name{font-size:14.5px}
+    .org-table td.org-name{order:1; font-size:15px; align-items:center}
+    .org-table td.org-name::before{content:none}
+    .org-table td.org-loc{order:2; display:block; padding:0 0 5px}
+    .org-table td.org-loc::before{content:none}
+    .org-table td.org-loc .org-loc-1{font-size:13.5px}
+    .org-table td.org-loc .org-loc-2{font-size:12px; margin-top:1px}
+    .org-table td.org-phone{order:3; align-items:center}
+    .org-table td.org-email{order:4; align-items:center}
+    .org-table td.org-duty{order:5; align-items:baseline}
+    .org-table td.org-duty .org-duty-cell{flex:1 1 150px; min-width:0}
+    .org-contact .copy-mini{flex:none}
   }
   @media (max-width:420px){
     .addr-card{flex-direction:column; gap:4px; padding-top:10px}
@@ -790,6 +848,22 @@
   }
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
   footer{max-width:1360px; margin:8px auto 24px; padding:0 18px; color:#94a3b8; font-size:11.5px; line-height:1.7}
+  /* 태블릿·폴드 폭: 좌측 메뉴·여백을 줄여 자사 표 6열 폭 확보 */
+  @media (min-width:601px) and (max-width:900px){
+    main{padding:12px 6px}
+    .top-in{padding:12px 10px}
+    footer{padding:0 10px}
+    .portal-layout{grid-template-columns:140px minmax(0,1fr); gap:8px}
+    .side-nav .tab{padding:11px 8px}
+    .side-nav .tab.has-short .nav-txt{display:none}
+    .side-nav .tab.has-short .nav-txt-short{display:inline; flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis}
+  }
+  @media (min-width:901px) and (max-width:1100px){
+    main{padding:14px 10px}
+    .top-in{padding:12px 10px}
+    footer{padding:0 10px}
+    .portal-layout{grid-template-columns:158px minmax(0,1fr); gap:8px}
+  }
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -1074,16 +1148,17 @@
             </div>
             <div class="org-table-wrap" id="orgTableWrap">
               <table class="org-table" id="orgTable">
+                <colgroup>
+                  <col class="c-chk"><col class="c-loc"><col class="c-name"><col class="c-phone"><col class="c-email"><col class="c-duty">
+                </colgroup>
                 <thead>
                   <tr>
                     <th class="org-chk-h">선택</th>
-                    <th>근무지</th>
-                    <th>직위/부서</th>
+                    <th>근무지 · 직위/부서</th>
                     <th>이름</th>
                     <th>연락처</th>
                     <th>이메일</th>
-                    <th>담당업무</th>
-                    <th>비고</th>
+                    <th>담당업무 · 비고</th>
                   </tr>
                 </thead>
                 <tbody id="orgList"></tbody>
@@ -2402,6 +2477,8 @@
       }
       addrState.list = res.addresses || [];
       renderAddrs();
+      /* 자사 탭 배지 숫자를 처음부터 바로 보여 주려고 한 번만 함께 조회 */
+      if (!addrState.orgList && !addrState.orgLoading) fetchOrg();
     }).catch(function(){
       addrState.loading = false;
       $("addrList").innerHTML = '<div class="empty-box">연결에 실패했습니다. 새로고침을 눌러 주세요.</div>';
@@ -2596,7 +2673,7 @@
     addrState.orgLoading = true;
     $("orgEmpty").style.display = "none";
     $("orgTableWrap").style.display = "";
-    $("orgList").innerHTML = '<tr><td colspan="8" class="loading">자사 주소록을 불러오는 중…</td></tr>';
+    $("orgList").innerHTML = '<tr><td colspan="6" class="loading">자사 주소록을 불러오는 중…</td></tr>';
     api({ action:"internalBook", op:"list", token: state.token }).then(function(res){
       addrState.orgLoading = false;
       if (!res.ok){
@@ -2653,22 +2730,32 @@
   function orgRowHtml(o){
     var checked = !!addrState.orgSel[o.id];
     var tel = String(o.phone || "").replace(/[^\d+]/g, "");
+    var locHtml = (o.workplace || o.position)
+      ? '<div class="org-loc-cell">' +
+          (o.workplace ? '<div class="org-loc-1">' + esc(o.workplace) + '</div>' : '') +
+          (o.position ? '<div class="org-loc-2">' + esc(o.position) + '</div>' : '') +
+        '</div>'
+      : '<span class="org-blank">–</span>';
     var phoneHtml = o.phone
-      ? '<a href="tel:' + esc(tel) + '">' + esc(o.phone) + '</a><button type="button" class="copy-mini" data-copy="' + esc(o.phone) + '" data-label="복사" aria-label="' + esc((o.name || "") + " 연락처 복사") + '">복사</button>'
+      ? '<div class="org-contact"><a href="tel:' + esc(tel) + '">' + esc(o.phone) + '</a><button type="button" class="copy-mini" data-copy="' + esc(o.phone) + '" data-label="복사" aria-label="' + esc((o.name || "") + " 연락처 복사") + '">복사</button></div>'
       : '<span class="org-blank">–</span>';
     var emailHtml = o.email
-      ? '<a href="mailto:' + esc(o.email) + '">' + esc(o.email) + '</a><button type="button" class="copy-mini" data-copy="' + esc(o.email) + '" data-label="복사" aria-label="' + esc((o.name || "") + " 이메일 복사") + '">복사</button>'
+      ? '<div class="org-contact org-contact-email"><a href="mailto:' + esc(o.email) + '">' + esc(o.email) + '</a><button type="button" class="copy-mini" data-copy="' + esc(o.email) + '" data-label="복사" aria-label="' + esc((o.name || "") + " 이메일 복사") + '">복사</button></div>'
+      : '<span class="org-blank">–</span>';
+    var dutyHtml = (o.duty || o.note)
+      ? '<div class="org-duty-cell">' +
+          (o.duty ? '<div class="org-duty-txt">' + esc(o.duty) + '</div>' : '') +
+          (o.note ? '<span class="org-note-badge">' + esc(o.note) + '</span>' : '') +
+        '</div>'
       : '<span class="org-blank">–</span>';
     return '<tr data-org="' + esc(o.id) + '"' + (checked ? ' class="sel"' : '') + '>' +
       '<td class="org-chk" data-label="선택"><input type="checkbox" class="sel-box" data-org-sel="' + esc(o.id) + '"' +
       (checked ? ' checked' : '') + ' aria-label="' + esc(o.name || o.position || "자사 연락처") + ' 선택"></td>' +
-      '<td data-label="근무지">' + orgCellHtml(o.workplace) + '</td>' +
-      '<td data-label="직위/부서">' + orgCellHtml(o.position) + '</td>' +
-      '<td data-label="이름" class="org-name">' + orgCellHtml(o.name) + '</td>' +
-      '<td data-label="연락처">' + phoneHtml + '</td>' +
-      '<td data-label="이메일">' + emailHtml + '</td>' +
-      '<td data-label="담당업무">' + orgCellHtml(o.duty) + '</td>' +
-      '<td data-label="비고">' + orgCellHtml(o.note) + '</td>' +
+      '<td class="org-loc" data-label="근무지 · 직위/부서">' + locHtml + '</td>' +
+      '<td class="org-name" data-label="이름">' + orgCellHtml(o.name) + '</td>' +
+      '<td class="org-phone" data-label="연락처">' + phoneHtml + '</td>' +
+      '<td class="org-email" data-label="이메일">' + emailHtml + '</td>' +
+      '<td class="org-duty" data-label="담당업무 · 비고">' + dutyHtml + '</td>' +
       '</tr>';
   }
   function updateOrgSelUI(){
@@ -2690,7 +2777,7 @@
       $("orgCnt").textContent = 0;
       $("orgTableWrap").style.display = "";
       $("orgEmpty").style.display = "none";
-      $("orgList").innerHTML = '<tr><td colspan="8" class="loading">자사 주소록을 불러오는 중…</td></tr>';
+      $("orgList").innerHTML = '<tr><td colspan="6" class="loading">자사 주소록을 불러오는 중…</td></tr>';
       updateOrgSelUI();
       return;
     }
