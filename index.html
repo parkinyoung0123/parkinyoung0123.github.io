@@ -400,6 +400,34 @@
   }
   .card-del:hover{background:#fef2f2; border-color:#fecaca; color:#dc2626}
   .card-del:active{transform:scale(.94)}
+  .card-edit{
+    position:absolute; top:7px; right:37px; width:26px; height:26px;
+    display:grid; place-items:center; padding:0; border:1px solid transparent; border-radius:8px;
+    background:transparent; color:#cbd5e1; font-size:13px; line-height:1; font-weight:700;
+    cursor:pointer; transition:background .12s, border-color .12s, color .12s;
+  }
+  .card-edit:hover{background:var(--brand-soft); border-color:#c7d5ee; color:var(--brand)}
+
+  /* 포털 이용 이력(이력관리 탭) */
+  .hist-chips{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px}
+  .hist-chips button{border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 10px; font-size:12px; cursor:pointer; color:var(--ink-2)}
+  .hist-chips button.on{background:var(--brand); border-color:var(--brand); color:#fff; font-weight:700}
+  .hist-list{display:flex; flex-direction:column; gap:6px; max-height:460px; overflow:auto; padding-right:2px}
+  .hist-item{display:flex; gap:8px; align-items:flex-start; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:#fff}
+  .hist-kind{flex:none; font-size:11px; font-weight:700; border-radius:6px; padding:3px 7px; background:var(--brand-soft); color:var(--brand); white-space:nowrap}
+  .hist-kind.hk-portal{background:#eef2ff; color:#4338ca}
+  .hist-kind.hk-open{background:#e0f2fe; color:#0369a1}
+  .hist-kind.hk-add{background:#dcfce7; color:#15803d}
+  .hist-kind.hk-edit{background:#fef9c3; color:#a16207}
+  .hist-kind.hk-del{background:#fee2e2; color:#b91c1c}
+  .hist-kind.hk-agent{background:#f3e8ff; color:#7e22ce}
+  .hist-txt{flex:1 1 auto; min-width:0}
+  .hist-line1{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px}
+  .hist-line1 b{font-size:13px; letter-spacing:-.01em; word-break:break-all}
+  .hist-actor{font-size:11px; color:var(--ink-3); border:1px solid var(--line); border-radius:5px; padding:0 5px}
+  .hist-time{font-size:11px; color:var(--ink-3)}
+  .hist-detail{margin:2px 0 0; font-size:12px; color:var(--ink-2); word-break:break-word; line-height:1.5}
+  .hist-empty{padding:14px; text-align:center; font-size:12.5px; color:var(--ink-3); border:1px dashed var(--line); border-radius:10px}
   .hub-empty{
     border:1px dashed #cbd5e1; border-radius:16px; background:#fff;
     padding:34px 18px; text-align:center; color:var(--ink-3); font-size:13px; line-height:1.75;
@@ -1206,6 +1234,27 @@
             <h2>이력관리</h2>
           </div>
 
+          <div class="hist-block" id="portalHistBlock">
+            <div class="hist-head">
+              <span class="ico" aria-hidden="true">📋</span>
+              <div>
+                <h3>포털 이용 이력</h3>
+                <p>포털 접속 · 웹앱 열기 · 웹앱 추가·수정·삭제 · 비서 등록 기록 (박인영_할일_DB › 이력관리)</p>
+              </div>
+              <button class="copy-btn" type="button" id="histReload" aria-label="포털 이용 이력 새로고침"><span class="copy-txt">새로고침</span></button>
+            </div>
+            <div class="hist-chips" id="histChips">
+              <button type="button" class="on" data-hkind="all">전체</button>
+              <button type="button" data-hkind="포털 접속">포털 접속</button>
+              <button type="button" data-hkind="웹앱 열기">웹앱 열기</button>
+              <button type="button" data-hkind="웹앱 추가">웹앱 추가</button>
+              <button type="button" data-hkind="웹앱 수정">웹앱 수정</button>
+              <button type="button" data-hkind="웹앱 삭제">웹앱 삭제</button>
+              <button type="button" data-hkind="비서 등록">비서 등록</button>
+            </div>
+            <div id="histList" class="hist-list"><div class="hist-empty">불러오는 중…</div></div>
+          </div>
+
           <div class="hist-block">
             <div class="hist-head">
               <span class="ico" aria-hidden="true">🥬</span>
@@ -1274,7 +1323,7 @@
   </main>
 
   <footer>
-    이 페이지는 일정·할일 데이터를 담고 있지 않습니다. PIN 확인 후 구글 Apps Script API에서 그때그때 불러옵니다.
+    이 페이지는 일정·할일 데이터를 담고 있지 않습니다. 구글 Apps Script API에서 그때그때 불러옵니다.
   </footer>
 </div>
 
@@ -1287,7 +1336,7 @@
       <h3 id="appModalTitle">+ 웹앱 등록</h3>
       <button class="modal-close" id="appClose" type="button" aria-label="닫기">✕</button>
     </div>
-    <p class="modal-sub">등록한 웹앱은 구글 시트 <b>박인영_할일_DB › 웹앱목록</b>에 저장됩니다. 포털에 PIN으로 들어오면 누구든 같은 목록을 보고 등록·삭제할 수 있습니다.</p>
+    <p class="modal-sub">등록·수정한 웹앱은 구글 시트 <b>박인영_할일_DB › 웹앱목록</b>에 저장되고, 열기·추가·수정·삭제 기록은 <b>이력관리</b> 시트에 남습니다.</p>
     <div class="field">
       <label for="appCat">분류<span class="req">*</span></label>
       <select id="appCat">
@@ -1561,7 +1610,8 @@
 
   var $ = function(id){ return document.getElementById(id); };
   var state = { token:null, data:null, view:"work", cat:"report", navOpen:false,
-                pm:null, pmCache:{}, pmCovered:{}, pmLoading:{}, pmFocus:"", webapps:null };
+                pm:null, pmCache:{}, pmCovered:{}, pmLoading:{}, pmFocus:"", webapps:null,
+                requirePin:null, hist:null, histFilter:"all", histLoading:false, appEditId:"" };
 
   /* ── 통신 ── */
   function api(body){
@@ -1602,6 +1652,10 @@
     return null;
   }
 
+  /* 2026-12-25 박인영 님 결정: 나만 쓰는 포털이라 PIN 잠금 해제(REQUIRE_PIN=false).
+     서버 ping.requirePin 이 false 면 토큰 없이도 모든 API 를 호출한다. true 로 되돌리면 기존 PIN 잠금이 그대로 복원된다. */
+  function needTok(){ return !(state.requirePin === false); }
+
   function showLock(msg){
     $("app").style.display = "none";
     $("lock").style.display = "flex";
@@ -1640,7 +1694,7 @@
   /* ── 데이터 ── */
   function load(){
     $("weeks").innerHTML = '<div class="loading">불러오는 중…</div>';
-    if (!state.token){ showLock(); return; }
+    if (needTok() && !state.token){ showLock(); return; }
     api({ action:"board", token: state.token }).then(function(res){
       if (!res.ok){
         if (res.error === "session_expired" || res.error === "unauthorized"){
@@ -2013,7 +2067,8 @@
   function hubCardHtml(a){
     var links = (a.links || []).map(function(l){
       return '<div class="sub-row">' +
-        '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>' +
+        '<a href="' + esc(l.url) + '" target="_blank" rel="noopener" data-hub-app="' + esc(a.name) + '"' +
+          (a.pass ? ' data-pass-app="' + esc(a.id) + '" data-pass-name="' + esc(a.name) + '"' : '') + '>' + esc(l.label) + '</a>' +
         '<button class="copy-btn" type="button" data-copy="' + esc(l.url) + '"' +
           ' aria-label="' + esc(a.name + ' ' + l.label) + ' 링크 복사">' +
           COPY_ICON + '<span class="copy-txt">링크 복사</span></button>' +
@@ -2023,7 +2078,11 @@
       ? '<button class="card-del" type="button" data-del-app="' + esc(a.id) + '" data-del-name="' + esc(a.name) + '"' +
         ' aria-label="' + esc(a.name) + ' 목록에서 삭제" title="목록에서 삭제">✕</button>'
       : '';
-    return '<div class="hub-card' + (a.soon ? " soon" : "") + '">' + del +
+    var edt = a.id
+      ? '<button class="card-edit" type="button" data-edit-app="' + esc(a.id) + '"' +
+        ' aria-label="' + esc(a.name) + ' 수정" title="웹앱 정보 수정">✎</button>'
+      : '';
+    return '<div class="hub-card' + (a.soon ? " soon" : "") + '">' + edt + del +
       '<div class="hub-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></div>' +
       '<b>' + esc(a.name) + (a.soon ? '<span class="badge-soon">준비 중</span>' : '') + '</b>' +
       '<p>' + esc(a.desc) + '</p>' +
@@ -2124,19 +2183,31 @@
   }
 
   /* ── 웹앱 등록·삭제 ── */
-  function openAppModal(){
-    $("appCat").value = catById(state.cat) ? state.cat : "report";
-    $("appName").value = ""; $("appDesc").value = ""; $("appUrl").value = ""; $("appBy").value = "";
+  function appById(id){
+    if (!state.webapps) return null;
+    for (var i=0;i<state.webapps.length;i++) if (state.webapps[i].id === id) return state.webapps[i];
+    return null;
+  }
+  function openAppModal(editId){
+    state.appEditId = editId || "";
+    var a = editId ? appById(editId) : null;
+    $("appCat").value = a ? a.cat : (catById(state.cat) ? state.cat : "report");
+    $("appName").value = a ? a.name : "";
+    $("appDesc").value = a ? (a.desc || "") : "";
+    $("appUrl").value = a ? ((a.links && a.links[0] && a.links[0].url) || "") : "";
+    $("appBy").value = "";
+    $("appModalTitle").textContent = a ? "✎ 웹앱 수정" : "+ 웹앱 등록";
     $("appErr").textContent = "";
     modalBusy(false);
     $("appModal").classList.add("show");
     setTimeout(function(){ try{ $("appName").focus(); }catch(e){} }, 60);
   }
-  function closeAppModal(){ $("appModal").classList.remove("show"); }
+  function closeAppModal(){ state.appEditId = ""; $("appModal").classList.remove("show"); }
   function modalBusy(on){
     var b = $("appSubmit");
+    var editing = !!state.appEditId;
     b.disabled = !!on;
-    b.textContent = on ? "등록 중…" : "등록하기";
+    b.textContent = on ? (editing ? "수정 중…" : "등록 중…") : (editing ? "수정하기" : "등록하기");
   }
   function submitApp(){
     var name = $("appName").value.trim();
@@ -2144,21 +2215,25 @@
     var url = $("appUrl").value.trim();
     var by = $("appBy").value.trim();
     var cat = $("appCat").value;
+    var editingId = state.appEditId;
     var err = $("appErr");
     err.textContent = "";
     if (!name){ err.textContent = "웹앱 이름을 입력해 주세요."; $("appName").focus(); return; }
     if (!/^https?:\/\//i.test(url)){ err.textContent = "웹앱 주소를 https:// 부터 입력해 주세요."; $("appUrl").focus(); return; }
     if (!catById(cat)) cat = "report";
-    if (!state.token){ err.textContent = "인증이 필요합니다. 새로고침한 뒤 다시 시도해 주세요."; return; }
+    if (needTok() && !state.token){ err.textContent = "인증이 필요합니다. 새로고침한 뒤 다시 시도해 주세요."; return; }
     modalBusy(true);
-    api({ action:"addWebapp", token: state.token, category: cat, name: name, desc: desc, url: url, createdBy: by })
+    var payload = editingId
+      ? { action:"updateWebapp", token: state.token, id: editingId, category: cat, name: name, desc: desc, url: url, actor: by || "인영" }
+      : { action:"addWebapp", token: state.token, category: cat, name: name, desc: desc, url: url, createdBy: by };
+    api(payload)
       .then(function(res){
         modalBusy(false);
         if (!res.ok){
           if (res.error === "session_expired" || res.error === "unauthorized"){
             closeAppModal(); clearToken(); showLock("다시 인증이 필요합니다. PIN을 입력해 주세요."); return;
           }
-          err.textContent = res.message || "등록하지 못했습니다.";
+          err.textContent = res.message || (editingId ? "수정하지 못했습니다." : "등록하지 못했습니다.");
           return;
         }
         if (res.webapps) state.webapps = res.webapps;
@@ -2166,14 +2241,14 @@
         state.cat = cat;
         if (state.view !== "hub"){ state.navOpen = true; setView("hub"); }
         else renderHub();
-        toast('"' + name + '" 웹앱을 등록했습니다.');
+        toast('"' + name + '" 웹앱을 ' + (editingId ? "수정했습니다." : "등록했습니다."));
       })
       .catch(function(){ modalBusy(false); err.textContent = "연결에 실패했습니다. 잠시 후 다시 시도해 주세요."; });
   }
   function deleteApp(id, name){
     if (!id) return;
     if (!confirm('"' + name + '" 웹앱을 목록에서 삭제할까요?')) return;
-    if (!state.token){ toast("인증이 필요합니다. 새로고침 후 다시 시도해 주세요."); return; }
+    if (needTok() && !state.token){ toast("인증이 필요합니다. 새로고침 후 다시 시도해 주세요."); return; }
     api({ action:"deleteWebapp", token: state.token, id: id }).then(function(res){
       if (!res.ok){
         if (res.error === "session_expired" || res.error === "unauthorized"){
@@ -2246,7 +2321,7 @@
   var rec = { mr:null, chunks:[], stream:null, timer:null, t0:0, blob:null, mime:"", sec:0, sr:null, srOn:false };
 
   function fetchMemos(force){
-    if (!state.token) return;
+    if (needTok() && !state.token) return;
     if (memoState.loading) return;
     if (memoState.list && !force) return;
     memoState.loading = true;
@@ -2358,7 +2433,7 @@
     var err = $("memoErr");
     err.textContent = "";
     if (!content && !rec.blob){ err.textContent = "내용을 입력하거나 녹음한 뒤 저장해 주세요."; return; }
-    if (!state.token){ err.textContent = "인증이 필요합니다. 새로고침한 뒤 다시 시도해 주세요."; return; }
+    if (needTok() && !state.token){ err.textContent = "인증이 필요합니다. 새로고침한 뒤 다시 시도해 주세요."; return; }
     var body = {
       action:"memoBook", op:"save", token: state.token, category: cat,
       title: title, content: content, titleAuto: !title, datePrefix: $("memoDatePrefix").checked
@@ -2392,7 +2467,7 @@
     } else send();
   }
   function togglePin(id, pinned){
-    if (!state.token) return;
+    if (needTok() && !state.token) return;
     api({ action:"memoBook", op:"pin", token: state.token, id: id, pinned: !!pinned }).then(function(res){
       if (!res.ok){ if (needLogin(res)) return; toast(res.message || "고정 상태를 바꾸지 못했습니다."); return; }
       memoState.list = res.memos || memoState.list;
@@ -2534,7 +2609,7 @@
 
   /* ── 협력사 주소록 (업체명·담당자·연락처·이메일주소·업체주소) ── */
   function fetchAddrs(force){
-    if (!state.token) return;
+    if (needTok() && !state.token) return;
     if (addrState.loading) return;
     if (addrState.list && !force) return;
     addrState.loading = true;
@@ -2651,7 +2726,7 @@
     var err = $("addrErr");
     err.textContent = "";
     if (!company){ err.textContent = "업체명을 입력해 주세요."; $("addrCompany").focus(); return; }
-    if (!state.token){ err.textContent = "인증이 필요합니다. 새로고침한 뒤 다시 시도해 주세요."; return; }
+    if (needTok() && !state.token){ err.textContent = "인증이 필요합니다. 새로고침한 뒤 다시 시도해 주세요."; return; }
     var body = {
       action:"addrBook", op: addrState.editing ? "update" : "add", token: state.token,
       company: company,
@@ -2711,7 +2786,7 @@
     err.textContent = "";
     $("addrImportRes").textContent = "";
     if (!url){ err.textContent = "구글 시트 주소를 입력해 주세요."; $("addrImportUrl").focus(); return; }
-    if (!state.token){ err.textContent = "인증이 필요합니다. 새로고침한 뒤 다시 시도해 주세요."; return; }
+    if (needTok() && !state.token){ err.textContent = "인증이 필요합니다. 새로고침한 뒤 다시 시도해 주세요."; return; }
     setBusy("addrImportSubmit", true, "불러오는 중…");
     api({
       action:"addrBook", op:"importFromSheet", token: state.token,
@@ -2738,7 +2813,7 @@
 
   /* ── 🏢 자사 주소록 (근무지·직위/부서·이름·연락처·이메일·담당업무·비고) ── */
   function fetchOrg(force){
-    if (!state.token) return;
+    if (needTok() && !state.token) return;
     if (addrState.orgLoading) return;
     if (addrState.orgList && !force) return;
     addrState.orgLoading = true;
@@ -2891,7 +2966,7 @@
     var err = $("orgErrMsg");
     err.textContent = "";
     if (!name){ err.textContent = "이름을 입력해 주세요."; $("orgName").focus(); return; }
-    if (!state.token){ err.textContent = "인증이 필요합니다. 새로고침한 뒤 다시 시도해 주세요."; return; }
+    if (needTok() && !state.token){ err.textContent = "인증이 필요합니다. 새로고침한 뒤 다시 시도해 주세요."; return; }
     var body = {
       action:"internalBook", op: addrState.orgEditing ? "update" : "add", token: state.token,
       workplace: $("orgWorkplace").value.trim(),
@@ -2954,7 +3029,7 @@
     err.textContent = "";
     $("orgRes").textContent = "";
     if (!url){ err.textContent = "구글 시트 주소를 입력해 주세요."; $("orgUrl").focus(); return; }
-    if (!state.token){ err.textContent = "인증이 필요합니다. 새로고침한 뒤 다시 시도해 주세요."; return; }
+    if (needTok() && !state.token){ err.textContent = "인증이 필요합니다. 새로고침한 뒤 다시 시도해 주세요."; return; }
     setBusy("orgSaveLoad", true, "불러오는 중…");
     api({ action:"internalBook", op:"sync", token: state.token, url: url, sheetName: $("orgTab").value.trim() }).then(function(res){
       setBusy("orgSaveLoad", false, "저장 및 불러오기");
@@ -2977,7 +3052,7 @@
       err.textContent = "먼저 구글 시트 주소를 입력하고 「저장 및 불러오기」를 눌러 주세요.";
       return;
     }
-    if (!state.token){ err.textContent = "인증이 필요합니다. 새로고침한 뒤 다시 시도해 주세요."; return; }
+    if (needTok() && !state.token){ err.textContent = "인증이 필요합니다. 새로고침한 뒤 다시 시도해 주세요."; return; }
     if ((addrState.orgList || []).length && !confirm("원본 시트에서 다시 불러오면 포털에서 추가·수정·삭제한 자사 연락처가 시트 내용으로 되돌아갑니다.\n계속할까요?")) return;
     setBusy("orgReload", true, "불러오는 중…");
     api({ action:"internalBook", op:"reload", token: state.token }).then(function(res){
@@ -3106,11 +3181,56 @@
     if (view === "hub") renderHub();
     else if (view === "memo"){ renderMemos(); fetchMemos(); }
     else if (view === "addr"){ setAddrTab(addrState.tab); }
-    else if (view === "hist"){ /* 이력관리 화면은 고정 링크 목록 */ }
+    else if (view === "hist"){ loadHist(false); }
     else if (state.data) render();
     syncNav();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
+  /* ── 🗂️ 이력관리 › 포털 이용 이력 ── */
+  var HIST_CLS = {"포털 접속":"hk-portal","웹앱 열기":"hk-open","웹앱 추가":"hk-add","웹앱 수정":"hk-edit","웹앱 삭제":"hk-del","비서 등록":"hk-agent"};
+  function loadHist(silent){
+    if (state.histLoading) return;
+    state.histLoading = true;
+    var box = $("histList");
+    if (box && !state.hist && !silent) box.innerHTML = '<div class="hist-empty">불러오는 중…</div>';
+    api({ action:"histBook", op:"list", token: state.token || "", limit: 150 }).then(function(res){
+      state.histLoading = false;
+      if (!res || !res.ok){ if (box) box.innerHTML = '<div class="hist-empty">이력을 불러오지 못했습니다.</div>'; return; }
+      state.hist = res.items || [];
+      renderHist();
+    }).catch(function(){
+      state.histLoading = false;
+      if (box) box.innerHTML = '<div class="hist-empty">연결에 실패했습니다.</div>';
+    });
+  }
+  function renderHist(){
+    var box = $("histList"); if (!box) return;
+    var all = state.hist || [];
+    var f = state.histFilter || "all";
+    var rows = all.filter(function(it){ return f === "all" || it.kind === f; });
+    if (!rows.length){ box.innerHTML = '<div class="hist-empty">' + (all.length ? "이 구분의 기록이 없습니다." : "아직 기록이 없습니다.") + '</div>'; return; }
+    box.innerHTML = rows.map(function(it){
+      var cls = HIST_CLS[it.kind] || "";
+      return '<div class="hist-item">' +
+        '<span class="hist-kind ' + cls + '">' + esc(it.kind) + '</span>' +
+        '<div class="hist-txt">' +
+          '<div class="hist-line1"><b>' + esc(it.target || "-") + '</b>' +
+            (it.actor ? '<span class="hist-actor">' + esc(it.actor) + '</span>' : '') +
+            '<span class="hist-time">' + esc((it.time || "").slice(0, 16)) + '</span></div>' +
+          (it.detail ? '<p class="hist-detail">' + esc(it.detail) + '</p>' : '') +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+  $("histChips").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-hkind]");
+    if (!b) return;
+    state.histFilter = b.getAttribute("data-hkind");
+    Array.prototype.forEach.call($("histChips").querySelectorAll("button"), function(x){ x.classList.toggle("on", x === b); });
+    renderHist();
+  });
+  $("histReload").addEventListener("click", function(){ loadHist(true); });
 
   /* ── 이벤트 연결 ── */
   $("pinBtn").addEventListener("click", login);
@@ -3181,8 +3301,48 @@
       return;
     }
   });
+  /* 이력관리 시트 기록 — 포털 접속 · 웹앱 열기 · (서버가 기록: 추가·수정·삭제·비서 등록) */
+  function histLog(kind, target, actor, detail, dedupeSec){
+    try{
+      api({ action:"histBook", op:"add", kind: kind, target: target || "", actor: actor || "인영", detail: detail || "", dedupeSec: dedupeSec || 0 }).catch(function(){});
+    }catch(e){}
+  }
+  function openAppWithPass(appId, name, url){
+    var w = null;
+    try { w = window.open("about:blank", "_blank"); } catch(e){ w = null; }
+    var go = function(finalUrl, mode){
+      histLog("웹앱 열기", name || appId, "인영", mode, 0);
+      if (w && !w.closed){ try{ w.opener = null; }catch(e){} try{ w.location.href = finalUrl; }catch(e2){ window.location.href = finalUrl; } }
+      else { window.location.href = finalUrl; }
+    };
+    api({ action:"issueAppPass", token: state.token || "", appId: appId }).then(function(res){
+      if (res && res.ok && res.token){
+        go(url + (url.indexOf("?") >= 0 ? "&" : "?") + "pass=" + encodeURIComponent(res.token), "포털 자동 패스 (2시간)");
+      } else {
+        go(url, "일반 열기 (자동 패스 미사용)");
+      }
+    }).catch(function(){ go(url, "일반 열기 (자동 패스 미사용)"); });
+  }
   document.addEventListener("click", function(e){
     var t = e.target;
+    var passA = (t && t.closest) ? t.closest("a[data-pass-app]") : null;
+    if (passA){
+      if (e.metaKey || e.ctrlKey || e.shiftKey || (e.button && e.button !== 0)) return;
+      e.preventDefault();
+      openAppWithPass(passA.getAttribute("data-pass-app"), passA.getAttribute("data-pass-name") || passA.getAttribute("data-hub-app") || "", passA.getAttribute("href"));
+      return;
+    }
+    var hubA = (t && t.closest) ? t.closest("a[data-hub-app]") : null;
+    if (hubA && !(e.metaKey || e.ctrlKey || e.shiftKey || (e.button && e.button !== 0))){
+      histLog("웹앱 열기", hubA.getAttribute("data-hub-app"), "인영", "링크 열기");
+      return;  // 기본 새 창 열기 그대로 진행
+    }
+    var editAppBtn = (t && t.closest) ? t.closest("button[data-edit-app]") : null;
+    if (editAppBtn){
+      e.preventDefault(); e.stopPropagation();
+      openAppModal(editAppBtn.getAttribute("data-edit-app"));
+      return;
+    }
     var delAppBtn = (t && t.closest) ? t.closest("button[data-del-app]") : null;
     if (delAppBtn){
       e.preventDefault(); e.stopPropagation();
@@ -3359,14 +3519,31 @@
   /* ── 시작 ── */
   renderHub();
   syncNav();
-  var tok = storedToken();
-  if (tok){
-    state.token = tok;
+  function startWithToken(tok){
+    if (tok) state.token = tok;
     showApp();
     load();
-  } else {
-    showLock("");
   }
+  function bootPortal(){
+    api({ action: "ping" }).then(function(res){
+      var reqPin = !(res && res.requirePin === false);
+      state.requirePin = reqPin;
+      if (!reqPin){
+        // 2026-12-25 박인영 님 결정: 나만 쓰는 포털이라 PIN 없이 바로 입장 (서버 REQUIRE_PIN=false)
+        startWithToken(storedToken());
+        histLog("포털 접속", "업무포털", "인영", "PIN 없이 바로 입장 (포털 PIN 해제)", 600);
+        return;
+      }
+      var tok = storedToken();
+      if (tok) startWithToken(tok);
+      else showLock("");
+    }).catch(function(){
+      var tok = storedToken();
+      if (tok) startWithToken(tok);
+      else showLock("연결에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+    });
+  }
+  bootPortal();
 })();
 </script>
 <script>
