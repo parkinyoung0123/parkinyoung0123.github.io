@@ -3525,7 +3525,7 @@
     load();
   }
   function bootPortal(){
-    api({ action: "ping" }).then(function(res){
+    fetch(API + "?action=ping", { cache: "no-store" }).then(function(r){ return r.json(); }).then(function(res){
       var reqPin = !(res && res.requirePin === false);
       state.requirePin = reqPin;
       if (!reqPin){
