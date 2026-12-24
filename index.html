@@ -567,8 +567,12 @@
   .memo-pin{font-size:11.5px; color:#b45309; font-weight:700; flex:none}
   .memo-body{
     margin:0 0 9px; font-size:13px; color:var(--ink-2); line-height:1.65; white-space:pre-wrap;
-    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; word-break:keep-all;
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+    word-break:break-word; overflow-wrap:anywhere;
   }
+  .memo-body.pinned{display:block; -webkit-line-clamp:unset; overflow:visible}
+  .memo-body a{color:#1D4ED8; font-weight:600; text-decoration:underline; text-underline-offset:2px; overflow-wrap:anywhere; word-break:break-all}
+  .memo-body a:hover{color:#1e40af}
   .memo-foot{display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11.5px; color:var(--ink-3)}
   .memo-foot .sp{flex:1}
   .mini-link{
@@ -2272,15 +2276,31 @@
     for (var i=0;i<list.length;i++) if (list[i].id === id) return list[i];
     return null;
   }
+  function linkifyMemoHtml(text){
+    // 원문을 먼저 HTML 이스케이프한 뒤 URL(http/https)만 <a>로 감싼다 — 본문에 HTML이 들어와도 실행되지 않는다.
+    return esc(text).replace(/https?:\/\/[^\s<>]+/g, function(raw){
+      var trail = "", m = raw.match(/[.,;:!?]+$/);
+      if (m){ trail = m[0]; raw = raw.slice(0, -trail.length); }
+      while (/[)\]}]$/.test(raw)){
+        var ch = raw.slice(-1), open = ch === ")" ? "(" : (ch === "]" ? "[" : "{");
+        if (raw.split(open).length >= raw.split(ch).length) break;
+        trail = ch + trail; raw = raw.slice(0, -1);
+      }
+      if (!raw) return trail;
+      return '<a href="' + raw + '" target="_blank" rel="noopener noreferrer">' + raw + '</a>' + trail;
+    });
+  }
   function memoCardHtml(m){
-    var body = String(m.content || "").replace(/\s+/g, " ").trim();
+    var raw = String(m.content || "").replace(/\r\n?/g, "\n");
+    // 고정(pinned) 공지: 줄바꿈 그대로 전부 표시 / 일반 메모: 기존처럼 한 줄로 접어 3줄 미리보기
+    var body = m.pinned ? raw.replace(/^\s+|\s+$/g, "") : raw.replace(/\s+/g, " ").trim().slice(0, 400);
     return '<div class="memo-card' + (m.pinned ? " pinned" : "") + '" data-memo="' + esc(m.id) + '">' +
       '<div class="memo-top">' +
         '<span class="memo-cat' + (m.category === "개인" ? " personal" : "") + '">' + esc(m.category) + '</span>' +
         '<span class="memo-title">' + esc(m.title || "(제목 없음)") + '</span>' +
         (m.pinned ? '<span class="memo-pin">📌 고정</span>' : '') +
       '</div>' +
-      '<p class="memo-body">' + esc(body.slice(0, 400)) + '</p>' +
+      '<p class="memo-body' + (m.pinned ? " pinned" : "") + '">' + linkifyMemoHtml(body) + '</p>' +
       '<div class="memo-foot">' +
         '<span>' + esc(timeShort(m.updatedAt || m.createdAt)) + ' 수정</span>' +
         (m.audioUrl ? '<a class="mini-link" href="' + esc(m.audioUrl) + '" target="_blank" rel="noopener">🎧 녹음</a>' : '') +
