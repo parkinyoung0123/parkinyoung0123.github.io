@@ -405,6 +405,20 @@
     padding:34px 18px; text-align:center; color:var(--ink-3); font-size:13px; line-height:1.75;
   }
   .hub-empty b{color:var(--brand)}
+  /* 하위 폴더 타일·경로 */
+  .hub-folder{
+    font:inherit; color:inherit; cursor:pointer;
+    border-style:dashed; border-color:#c7d5ee; background:#fbfdff;
+  }
+  .hub-folder:hover{border-color:var(--brand); background:var(--brand-soft)}
+  .hub-folder .hub-ico{font-size:28px; line-height:1; background:#fff; color:var(--brand)}
+  .hub-folder .folder-go{font-size:12px; font-weight:700; color:var(--brand); margin-top:auto}
+  .hub-crumb{
+    border:0; background:transparent; padding:2px 4px; border-radius:8px; cursor:pointer;
+    font:inherit; font-size:13px; font-weight:700; color:var(--ink-2);
+  }
+  .hub-crumb:hover{background:#f1f5f9; color:var(--brand)}
+  .hub-title .crumb-sep{color:#94a3b8; font-size:14px}
 
   /* 이력관리 */
   .hist-block{
@@ -804,6 +818,13 @@
   .sub-tab:hover{background:#f8fafc}
   .sub-tab.active{background:var(--brand-soft); color:var(--brand); font-weight:700}
   .sub-ico{font-size:15px; line-height:1; flex:none; width:18px; text-align:center}
+  /* 평가·검토 아래 하위 폴더(CFT) */
+  .sub-nav .sub-tab.sub-sub{
+    margin-left:12px; width:calc(100% - 12px); padding:8px 11px 8px 13px;
+    font-size:13px; border-left:2px solid #e2e8f0; border-radius:0 10px 10px 0;
+  }
+  .sub-nav .sub-tab.sub-sub.active{border-left-color:var(--brand)}
+  .sub-nav .sub-tab.parent-active{color:var(--brand); font-weight:700}
   .portal-content{min-width:0}
 
   @media (max-width:600px){
@@ -828,6 +849,8 @@
     }
     .sub-tab.active{background:var(--brand-soft); color:var(--brand); border-color:var(--brand-soft)}
     .sub-ico{font-size:12px; width:auto}
+    .sub-nav .sub-tab.sub-sub{margin-left:0; width:auto; padding:8px 12px 8px 11px; font-size:12.5px; border:1px solid var(--line); border-left:3px solid #c7d5ee; border-radius:999px}
+    .sub-nav .sub-tab.sub-sub.active{border-color:var(--brand-soft); border-left-color:var(--brand)}
     .hub-title{margin-bottom:14px}
     .hub-title h2{font-size:17px}
     .hub-add{padding:8px 11px; font-size:12px}
@@ -931,6 +954,7 @@
           <button class="sub-tab" data-cat="voc"><span class="sub-ico">📊</span>VOC</button>
           <button class="sub-tab" data-cat="partner"><span class="sub-ico">🏭</span>협력사용</button>
           <button class="sub-tab" data-cat="eval"><span class="sub-ico">📋</span>평가·검토</button>
+          <button class="sub-tab sub-sub" data-cat="cft" aria-label="평가·검토 하위 폴더 CFT"><span class="sub-ico">📁</span>CFT</button>
         </div>
         <button class="tab has-short" id="navMemo" data-tab="memo">
           <span class="nav-txt"><span class="nav-emoji" aria-hidden="true">📝</span>메모장</span>
@@ -1267,6 +1291,7 @@
         <option value="voc">VOC</option>
         <option value="partner">협력사용</option>
         <option value="eval">평가·검토</option>
+        <option value="cft">평가·검토 › CFT</option>
       </select>
     </div>
     <div class="field">
@@ -1521,6 +1546,11 @@
       ]},
       { name:"식품 표시사항 검토", desc:"라벨 AI 대조·수정문안", links:[
         {label:"열기", url:"https://script.google.com/macros/s/AKfycbxZ0PMDwmV5caEl7geOZEcEr8QBIb0VftW6hdgAeYW4VBTpErm6gqaxWLMWiuA7HYE/exec"}
+      ]}
+    ]},
+    { id:"cft", icon:"📁", name:"CFT", parent:"eval", apps:[
+      { name:"김치 5S CFT 운영 웹앱 v1.0.0", desc:"현장 5S CFT 운영(R&R·0~6단계 업무·G0~G3·체크리스트·KPI·현장기록·교육·인쇄양식, 모든 사용자+PIN 보호)", links:[
+        {label:"열기", url:"https://script.google.com/macros/s/AKfycbxCoGoIrNCyLYU3e5xJyAXeMrDFuaCkQnTaaF0tzbS3f4h6VeTDL9ZHYJaKLuM-6sLzwQ/exec"}
       ]}
     ]}
   ];
@@ -2048,22 +2078,43 @@
       finish(legacyCopy(url));
     }
   }
+  function subFoldersOf(catId){
+    var out = [];
+    for (var i=0;i<CATS.length;i++) if (CATS[i].parent === catId) out.push(CATS[i]);
+    return out;
+  }
+  function folderTileHtml(f){
+    return '<button class="hub-card hub-folder" type="button" data-open-folder="' + esc(f.id) + '">' +
+      '<div class="hub-ico" aria-hidden="true">' + f.icon + '</div>' +
+      '<b>' + esc(f.name) + '</b>' +
+      '<p>하위 폴더 · 웹앱 ' + appsFor(f.id).length + '개</p>' +
+      '<span class="folder-go">폴더 열기 ›</span>' +
+      '</button>';
+  }
   function renderHub(){
     var c = catById(state.cat) || CATS[0];
     var apps = appsFor(c.id);
-    $("hub").innerHTML = '<div class="hub-title">' +
+    var parent = c.parent ? catById(c.parent) : null;
+    var folders = subFoldersOf(c.id);
+    var crumb = parent
+      ? '<button class="hub-crumb" type="button" data-open-folder="' + esc(parent.id) + '">' + parent.icon + ' ' + esc(parent.name) + '</button>' +
+        '<span class="crumb-sep" aria-hidden="true">›</span>'
+      : '';
+    $("hub").innerHTML = '<div class="hub-title">' + crumb +
       '<span class="ico" aria-hidden="true">' + c.icon + '</span>' +
       '<h2>' + esc(c.name) + '</h2>' +
       '<span class="cnt">' + apps.length + '</span>' +
       '<button class="hub-add" type="button" id="hubAddBtn"' +
         (state.webapps ? '' : ' disabled title="목록을 불러오는 중입니다"') + '>+ 웹앱 등록</button>' +
       '</div>' +
-      (apps.length
-        ? '<div class="hub">' + apps.map(hubCardHtml).join("") + '</div>'
+      (apps.length || folders.length
+        ? '<div class="hub">' + folders.map(folderTileHtml).join("") + apps.map(hubCardHtml).join("") + '</div>'
         : '<div class="hub-empty">이 분류에 등록된 웹앱이 없습니다.<br>오른쪽 위 <b>+ 웹앱 등록</b> 버튼으로 추가할 수 있습니다.</div>');
     document.querySelectorAll(".sub-tab").forEach(function(b){
-      var on = b.getAttribute("data-cat") === c.id;
+      var id = b.getAttribute("data-cat");
+      var on = id === c.id;
       b.classList.toggle("active", on);
+      b.classList.toggle("parent-active", !on && !!parent && id === parent.id);
       b.setAttribute("aria-current", on ? "page" : "false");
     });
   }
@@ -3116,6 +3167,14 @@
     if (delAppBtn){
       e.preventDefault(); e.stopPropagation();
       deleteApp(delAppBtn.getAttribute("data-del-app"), delAppBtn.getAttribute("data-del-name") || "");
+      return;
+    }
+    var folderBtn = (t && t.closest) ? t.closest("[data-open-folder]") : null;
+    if (folderBtn){
+      e.preventDefault();
+      state.cat = folderBtn.getAttribute("data-open-folder");
+      state.navOpen = true;
+      setView("hub");
       return;
     }
     var hubAddBtn = (t && t.closest) ? t.closest("button.hub-add") : null;
